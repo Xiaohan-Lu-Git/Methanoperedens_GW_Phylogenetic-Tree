@@ -226,7 +226,7 @@ outgroup_ref/outgroup_ref_genomes \
 -exec cp {} all_genomes/ \;
 ```
 ## 3. 建系统发育树
-## 3.1 下载 GTDB-Tk 数据库
+### 3.1 下载 GTDB-Tk 数据库
 GTDB-Tk 在运行 `identify` 与 `align` 前需要提前下载 reference database。
 将 GTDB-Tk 数据库统一存放于固定目录：
 ```bash
@@ -248,7 +248,7 @@ download_gtdbtk_db.log
 ```bash
 tail -n 5 download_gtdbtk_db.log
 ```
-## 3.2  GTDB-Tk marker 提取与序列比对
+### 3.2  GTDB-Tk marker 提取与序列比对
 首先运行 GTDB-Tk identify，从所有 genomes 中提取 archaeal marker genes：
 ```bash
 gtdbtk identify \
@@ -277,7 +277,7 @@ gunzip gtdbtk.ar53.user_msa.fasta.gz
 gtdbtk.ar53.user_msa.fasta
 ```
 该文件为后续 IQ-TREE 建树所需的 archaeal concatenated marker alignment。
-## 3.3 使用 IQ-TREE 构建系统发育树
+### 3.3 使用 IQ-TREE 构建系统发育树
 创建最终系统发育树输出目录：
 ```bash
 cd /root/1_AOM_GW/PhyloTree
