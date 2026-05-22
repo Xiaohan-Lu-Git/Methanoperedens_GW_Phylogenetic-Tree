@@ -202,3 +202,98 @@ for f in *.fna; do
     mv "$f" "${accession}.fna"
 done
 ```
+### 2.3 整理所有 genomes
+为了后续 GTDB-Tk marker 提取、系统发育建树以及 ANI 分析，需要将：
+- 本研究获得的 MAGs
+- Methanoperedens reference genomes
+- outgroup genomes
+统一整理至同一 genome 目录。
+进入 genome 总目录：
+```bash
+cd /root/1_AOM_GW/genomes
+```
+创建统一 genome 文件夹：
+```bash
+cd /root/1_AOM_GW/genomes
+mkdir -p all_genomes
+```
+将所有 `.fna` genome 文件复制至 `all_genomes`：
+```bash
+find genomes_from_this_study \
+methanoperedens_ref/methanoperedens_ref_genomes \
+outgroup_ref/outgroup_ref_genomes \
+-name "*.fna" \
+-exec cp {} all_genomes/ \;
+```
+## 3. 建系统发育树
+## 3.1 下载 GTDB-Tk 数据库
+GTDB-Tk 在运行 `identify` 与 `align` 前需要提前下载 reference database。
+将 GTDB-Tk 数据库统一存放于固定目录：
+```bash
+mkdir -p /root/databases/gtdbtk
+```
+进入数据库目录：
+```bash
+cd /root/databases/gtdbtk
+```
+后台下载 GTDB-Tk 数据库：
+```bash
+nohup download-db.sh > download_gtdbtk_db.log 2>&1 &  
+```
+下载日志保存在：
+```text
+download_gtdbtk_db.log
+```
+可使用以下命令实时查看下载进度：
+```bash
+tail -n 5 download_gtdbtk_db.log
+```
+## 3.2 建系统发育树 
+首先运行 GTDB-Tk identify，从所有 genomes 中提取 archaeal marker genes：
+```bash
+gtdbtk identify \
+  --genome_dir /root/1_AOM_GW/genomes/all_genomes \
+  --out_dir identify_out_archaea \
+  --extension fna \
+  --cpus 12
+```
+ identify 完成后运行 GTDB-Tk align，对 archaeal marker genes 进行多序列比对（MSA）：
+```bash
+gtdbtk align \
+  --identify_dir identify_out_archaea \
+  --out_dir align_out_archaea \
+  --cpus 12
+```
+align 完成后进入 alignment 文件夹：
+```bash
+cd align_out_archaea/align/
+```
+解压 GTDB-Tk 生成的 archaeal marker alignment：
+```bash
+gunzip gtdbtk.ar53.user_msa.fasta.gz
+```
+解压后得到：
+```text
+gtdbtk.ar53.user_msa.fasta
+```
+该文件为后续 IQ-TREE 建树所需的 archaeal concatenated marker alignment。
+## 3.3 使用 IQ-TREE 构建系统发育树
+创建最终系统发育树输出目录：
+```bash
+cd /root/1_AOM_GW/PhyloTree
+mkdir phylogenetic_tree_final_output
+cd phylogenetic_tree_final_output
+```
+运行 IQ-TREE 构建 phylogenomic tree：
+```bash
+iqtree3 \
+  -s /root/1_AOM_GW/PhyloTree/align_out_archaea/align/gtdbtk.ar53.user_msa.fasta \
+  -m TESTNEW \
+  -B 1000 \
+  -alrt 1000 \
+  -T AUTO \
+  -bnni \
+  -safe
+```
+
+
