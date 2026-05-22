@@ -288,12 +288,12 @@ cd phylogenetic_tree_final_output
 ```bash
 iqtree3 \
   -s /root/1_AOM_GW/PhyloTree/align_out_archaea/align/gtdbtk.ar53.user_msa.fasta \
-  -m TESTNEW \
+  -m MFP \
   -B 1000 \
   -alrt 1000 \
   -T AUTO \
   -bnni \
-  -safe
+  -safe \
   --prefix /root/1_AOM_GW/PhyloTree/phylogenetic_tree_final_output/Methanoperedens_tree
 ```
 
