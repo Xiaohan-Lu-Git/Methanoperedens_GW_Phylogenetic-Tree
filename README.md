@@ -248,7 +248,7 @@ download_gtdbtk_db.log
 ```bash
 tail -n 5 download_gtdbtk_db.log
 ```
-## 3.2 建系统发育树 
+## 3.2  GTDB-Tk marker 提取与序列比对
 首先运行 GTDB-Tk identify，从所有 genomes 中提取 archaeal marker genes：
 ```bash
 gtdbtk identify \
