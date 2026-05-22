@@ -294,6 +294,7 @@ iqtree3 \
   -T AUTO \
   -bnni \
   -safe
+  --prefix /root/1_AOM_GW/PhyloTree/phylogenetic_tree_final_output/Methanoperedens_tree
 ```
 
 
