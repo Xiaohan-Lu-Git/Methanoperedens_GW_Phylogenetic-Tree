@@ -1,15 +1,52 @@
-# Methanoperedens_GW_Phylogenetic-Tree
-Phylogenomic tree and reference genomes/marker genes of groundwater Methanoperedens lineages involved in anaerobic methane oxidation (AOM).
+# Groundwater AOM · *Methanoperedens* phylogeny
+
+This workflow reconstructs the marker-gene tree in **Figure 2A** of our study of anaerobic oxidation of methane (AOM) in groundwater. It places six groundwater metagenome-assembled genomes (MAGs) among public *Methanoperedens* reference genomes. The resulting lineages (G1–G10) define the groups used in the [comparative pangenome analysis](https://github.com/Xiaohan-Lu-Git/Methanoperedens_GW_Pangenomics).
+
+**Manuscript**  
+Xiaohan Lu, Shengjie Xu, Shengjie Li, Marc Strous, and Muhe Diao. Groundwater *Methanoperedens* Conserve Methane-Oxidizing Metabolism but Differ in Predicted Multiheme Cytochrome Repertoires.
+
+## 研究数据与图表
+
+| 资料 | 在研究中的用途 |
+| --- | --- |
+| [Ruff et al. (2023)](https://doi.org/10.1038/s41467-023-38523-4)，NCBI BioProject [PRJNA700657](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA700657/) | 从已发表的地下水宏基因组数据中筛选出 6 个 *Methanoperedens* MAG，来自 E14、C19、E6 和 C21 四个采样点。 |
+| 表 S3 | 核对这 6 个 MAG 的标识符、质量指标和功能注释。 |
+| 表 S4 | 核对建树使用的参考基因组及其生境信息。GTDB 会更新，重新检索时请按该表核对登录号。 |
+| 图 2A | 查看 6 个地下水 MAG 在系统发育树中的位置以及 G1–G10 的分组。 |
+
+研究还使用了 [PRJNA861683](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA861683/) 和 [PRJNA700657](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA700657/) 的古菌 16S rRNA 基因扩增子数据，用于分析 *Methanoperedens* 的检出情况与相对丰度（图 1）。图 2A 的建树输入为基因组序列。
 
 ## 1. 配置环境
+
+建树使用 **GTDB-Tk v2.6.1**、**GTDB R226** 参考数据包和 **IQ-TREE 3**。下方安装命令未限定 IQ-TREE 的版本，请确认环境中可以运行 `iqtree3`。
+
 ```bash
 mamba create -n PhyloTree -c conda-forge -c bioconda gtdbtk=2.6.1 iqtree -y
 conda activate PhyloTree
 gtdbtk --version #检查gtdbtk版本
 iqtree --version #检查iqtree版本
 ```
-## 2. 准备 Genome 数据（MAGs from this study + reference genomes）
-本研究中的 MAGs 分类位置如下：  
+## 2. 准备地下水 MAG、参考基因组和外群
+
+研究使用 GTDB-Tk v2.4.0 对 6 个地下水 MAG 进行分类，用 CheckM2 v0.1.3 评估完整度和污染度。第 3 节使用的 GTDB-Tk v2.6.1 用于提取和比对建树标记基因。
+
+### 地下水 MAG 与谱系的对应关系
+
+图 2A 纳入全部 6 个 MAG。下表最后一列标明哪些 MAG 通过了泛基因组分析的质量筛选（表 S3）。
+
+| 采样点 | MAG 标识符 | 图 2A 谱系 | 纳入泛基因组 |
+| --- | --- | --- | --- |
+| C19 | `C19_concoct.bin.1` | G5 | 是 |
+| E14 | `E14_concoct.bin.71` | G6 | 是 |
+| C21 | `C21_metabat.bin.14_sub` | G6 | 否 |
+| C21 | `C21_metabat.bin.5` | G7 | 否 |
+| E6 | `E6_concoct.bin.74_sub` | G8 | 是 |
+| C21 | `C21_concoct.bin.43_sub` | G8 | 否 |
+
+### 分类与外群选择
+
+6 个地下水 MAG 的 GTDB 分类
+
 ```text
 p_Halobacteriota
 c_Methanosarcinia
@@ -17,11 +54,11 @@ o_Methanosarcinales
 f_Methanoperedenaceae
 g_Methanoperedens
 ```  
-为了构建 rooted phylogenomic tree（有根系统发育树），本研究纳入：  
-- 本研究获得的 Methanoperedens MAGs
-- GTDB 中公开可获得的全部 Methanoperedens genomes
-- 同一 order（Methanosarcinales）下其他 family 的 representative MAGs 作为 outgroup  
-选取的 representative genomes 如下：
+建树时纳入以下三组基因组。
+
+- 6 个地下水 *Methanoperedens* MAG，FASTA 文件放在 `/root/1_AOM_GW/genomes/genomes_from_this_study/`。
+- 在 GTDB 中筛选、从 GenBank 和 RefSeq 下载的 *Methanoperedens* 参考基因组。
+- 同属 Methanosarcinales 目、来自另外三个科的 6 个外群基因组，见下表。
 
 | Family | Genus | Accession | Completeness | Contamination |
 |---|---|---|---|---|
@@ -32,7 +69,8 @@ g_Methanoperedens
 | Methanosarcinaceae | Methanimicrococcus | GCF_004363215.1 | 94.12% | 0.65% |
 | Methanosarcinaceae | Methanococcoides | GCF_000765475.1 | 100% | 0% |
 
-genome completeness 与 contamination 使用 CheckM 进行评估。
+表中外群基因组的完整度和污染度来自 CheckM。
+
 ### 2.1 下载 GTDB 中公开可获得的 Methanoperedens genomes
 #### 2.1.1 整理accession list
 在 GTDB 网页中搜索 `Methanoperedens`：
@@ -204,7 +242,7 @@ done
 ```
 ### 2.3 整理所有 genomes
 为了后续 GTDB-Tk marker 提取、系统发育建树以及 ANI 分析，需要将：
-- 本研究获得的 MAGs
+- 从已发表数据中筛选的 6 个地下水 MAG
 - Methanoperedens reference genomes
 - outgroup genomes
 统一整理至同一 genome 目录。
@@ -225,9 +263,9 @@ outgroup_ref/outgroup_ref_genomes \
 -name "*.fna" \
 -exec cp {} all_genomes/ \;
 ```
-## 3. 建系统发育树
+## 3. 构建系统发育树
 ### 3.1 下载 GTDB-Tk 数据库
-GTDB-Tk 在运行 `identify` 与 `align` 前需要提前下载 reference database。
+本研究使用 GTDB R226。运行 `identify` 和 `align` 前，请核对本地参考数据包的版本及 `GTDBTK_DATA_PATH` 指向的目录。
 将 GTDB-Tk 数据库统一存放于固定目录：
 ```bash
 mkdir -p /root/databases/gtdbtk
@@ -249,7 +287,9 @@ download_gtdbtk_db.log
 tail -n 5 download_gtdbtk_db.log
 ```
 ### 3.2  GTDB-Tk marker 提取与序列比对
-首先运行 GTDB-Tk identify，从所有 genomes 中提取 archaeal marker genes：
+下方命令使用相对输出路径。请先进入 `/root/1_AOM_GW/PhyloTree/` 工作目录，确保比对结果与第 3.3 节的输入路径一致。
+
+使用 `gtdbtk identify` 从所有基因组中提取古菌标记基因。
 ```bash
 gtdbtk identify \
   --genome_dir /root/1_AOM_GW/genomes/all_genomes \
@@ -284,7 +324,7 @@ cd /root/1_AOM_GW/PhyloTree
 mkdir phylogenetic_tree_final_output
 cd phylogenetic_tree_final_output
 ```
-运行 IQ-TREE 构建 phylogenomic tree：
+IQ-TREE 3 根据 53 个古菌标记基因的串联比对推断最大似然树。ModelFinder Plus 选择替换模型，超快速自举检验（UFBoot）和 SH-aLRT 检验各重复 1,000 次。
 ```bash
 iqtree3 \
   -s /root/1_AOM_GW/PhyloTree/align_out_archaea/align/gtdbtk.ar53.user_msa.fasta \
@@ -297,4 +337,8 @@ iqtree3 \
   --prefix /root/1_AOM_GW/PhyloTree/phylogenetic_tree_final_output/Methanoperedens_tree
 ```
 
+### 3.4 定根与谱系划分
 
+第 3.3 节输出的 `Methanoperedens_tree.treefile` 是最大似然树。研究以第 2 节列出的 6 个 Methanosarcinales 外群基因组定根，再根据树中分辨出的分支划分 G1–G10（图 2A）。
+
+[泛基因组分析第 4 节](https://github.com/Xiaohan-Lu-Git/Methanoperedens_GW_Pangenomics#4-phylogenetic-lineage-assignment) 说明了如何将基因组标识符与谱系标签写入 `phylo_lineage_group.tsv`。泛基因组分析排除外群和未分组基因组，并按完整度 ≥90%、污染度 ≤10% 筛选，最终保留 57 个 *Methanoperedens* 基因组，其中 3 个来自上述 6 个地下水 MAG。
